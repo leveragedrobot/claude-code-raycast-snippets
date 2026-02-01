@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Claude: Headless Commit",
+    "keyword": "cc-commit",
+    "text": "claude -p \"Look at my staged changes and create an appropriate commit with a clear message\" --allowedTools \"Bash(git diff *),Bash(git log *),Bash(git status *),Bash(git commit *)\" --output-format json"
+  },
+  {
+    "name": "Claude: Review PR",
+    "keyword": "cc-review-pr",
+    "text": "gh pr diff {cursor} | claude -p \"Review this PR for bugs, security issues, and code quality. Be specific about line numbers and provide actionable feedback.\" --output-format json"
+  },
+  {
+    "name": "Claude: Fix Tests",
+    "keyword": "cc-fix-tests",
+    "text": "claude -p \"Run the test suite and fix any failures. Show me what you changed.\" --allowedTools \"Bash,Read,Edit\""
+  },
+  {
+    "name": "Claude: Deploy Vercel",
+    "keyword": "cc-deploy",
+    "text": "claude -p \"Deploy the current project to Vercel. Run tests first, then deploy, then verify the deployment succeeded.\" --allowedTools \"Bash(npm *),Bash(bun *),Bash(vercel *),Bash(git *)\""
+  },
+  {
+    "name": "Claude: Explain Code",
+    "keyword": "cc-explain",
+    "text": "claude -p \"Explain how {cursor} works in this codebase. Include the key files, data flow, and any gotchas.\""
+  },
+  {
+    "name": "Claude: Continue Last",
+    "keyword": "cc-continue",
+    "text": "claude -p \"{cursor}\" --continue"
+  },
+  {
+    "name": "Claude: JSON Output",
+    "keyword": "cc-json",
+    "text": "claude -p \"{cursor}\" --output-format json | jq '.result'"
+  },
+  {
+    "name": "Claude: Stream Response",
+    "keyword": "cc-stream",
+    "text": "claude -p \"{cursor}\" --output-format stream-json --verbose --include-partial-messages"
+  },
+  {
+    "name": "Claude: Quick Research",
+    "keyword": "cc-research",
+    "text": "claude -p \"Research: {cursor}\" --allowedTools \"Read,Grep,Glob,WebSearch,WebFetch\""
+  },
+  {
+    "name": "Claude: Refactor",
+    "keyword": "cc-refactor",
+    "text": "claude -p \"Refactor {cursor} to improve readability and maintainability. Explain your changes.\" --allowedTools \"Read,Edit,Grep,Glob\""
+  },
+  {
+    "name": "Claude: Write Tests",
+    "keyword": "cc-test",
+    "text": "claude -p \"Write comprehensive tests for {cursor}. Include edge cases and error scenarios.\" --allowedTools \"Read,Write,Edit,Bash\""
+  },
+  {
+    "name": "Claude: Debug",
+    "keyword": "cc-debug",
+    "text": "claude -p \"Debug this issue: {cursor}. Find the root cause and fix it.\" --allowedTools \"Read,Edit,Bash,Grep,Glob\""
+  },
+  {
+    "name": "Skill Template: Basic",
+    "keyword": "skill-basic",
+    "text": "---\nname: {cursor}\ndescription: What this skill does and when to use it\n---\n\nInstructions for Claude when this skill is invoked:\n\n1. First step\n2. Second step\n3. Third step"
+  },
+  {
+    "name": "Skill Template: User-Only",
+    "keyword": "skill-user-only",
+    "text": "---\nname: {cursor}\ndescription: What this does\ndisable-model-invocation: true\nallowed-tools: Bash(*)\n---\n\nThis skill performs actions with side effects.\n\n1. Validate prerequisites\n2. Execute the action\n3. Verify success"
+  },
+  {
+    "name": "Skill Template: Dynamic Context",
+    "keyword": "skill-dynamic",
+    "text": "---\nname: {cursor}\ndescription: Skill with dynamic context injection\ncontext: fork\nagent: Explore\n---\n\n## Current State\n- Git status: !`git status --short`\n- Recent commits: !`git log --oneline -5`\n- Branch: !`git branch --show-current`\n\n## Task\nBased on the above context, $ARGUMENTS"
+  },
+  {
+    "name": "Agent Template: Read-Only",
+    "keyword": "agent-readonly",
+    "text": "---\nname: {cursor}\ndescription: What this agent does. Use proactively when [condition].\ntools: Read, Grep, Glob, Bash\nmodel: haiku\n---\n\nYou are a specialist in [domain].\n\nWhen invoked:\n1. Gather context\n2. Analyze\n3. Report findings\n\nFocus on:\n- Key area 1\n- Key area 2\n- Key area 3"
+  },
+  {
+    "name": "Agent Template: Full Access",
+    "keyword": "agent-full",
+    "text": "---\nname: {cursor}\ndescription: What this agent does. Use proactively after [event].\ntools: Read, Edit, Write, Bash, Grep, Glob\nmodel: sonnet\n---\n\nYou are an expert at [task].\n\nWorkflow:\n1. Understand the current state\n2. Plan the changes\n3. Implement\n4. Verify\n\nAlways:\n- Check before modifying\n- Test after changes\n- Report what you did"
+  },
+  {
+    "name": "Hook: Desktop Notification (macOS)",
+    "keyword": "hook-notify-mac",
+    "text": "\"Notification\": [\n  {\n    \"matcher\": \"\",\n    \"hooks\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"osascript -e 'display notification \\\"Claude needs attention\\\" with title \\\"Claude Code\\\"'\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "Hook: Desktop Notification (Linux)",
+    "keyword": "hook-notify-linux",
+    "text": "\"Notification\": [\n  {\n    \"matcher\": \"\",\n    \"hooks\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"notify-send 'Claude Code' 'Claude needs your attention'\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "Hook: Auto-Format on Edit",
+    "keyword": "hook-format",
+    "text": "\"PostToolUse\": [\n  {\n    \"matcher\": \"Edit|Write\",\n    \"hooks\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"jq -r '.tool_input.file_path' | xargs npx prettier --write\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "Hook: Block Protected Files",
+    "keyword": "hook-protect",
+    "text": "\"PreToolUse\": [\n  {\n    \"matcher\": \"Edit|Write\",\n    \"hooks\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"FILE=$(cat | jq -r '.tool_input.file_path'); case \\\"$FILE\\\" in *.env*|*credentials*|*.secret*) echo \\\"Blocked: $FILE is protected\\\" >&2; exit 2;; esac\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "Hook: Re-inject After Compact",
+    "keyword": "hook-compact",
+    "text": "\"SessionStart\": [\n  {\n    \"matcher\": \"compact\",\n    \"hooks\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"echo 'Reminder: {cursor}'\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "Hook: Task Completion Check",
+    "keyword": "hook-complete",
+    "text": "\"Stop\": [\n  {\n    \"hooks\": [\n      {\n        \"type\": \"prompt\",\n        \"prompt\": \"Check if all requested tasks are complete. If not, respond with {\\\"ok\\\": false, \\\"reason\\\": \\\"what remains to be done\\\"}.\"\n      }\n    ]\n  }\n]"
+  },
+  {
+    "name": "MCP: Add HTTP Server",
+    "keyword": "mcp-http",
+    "text": "claude mcp add --transport http {cursor} https://example.com/mcp"
+  },
+  {
+    "name": "MCP: Add with Auth",
+    "keyword": "mcp-auth",
+    "text": "claude mcp add --transport http {cursor} https://example.com/mcp --header \"Authorization: Bearer $TOKEN\""
+  },
+  {
+    "name": "MCP: Add Stdio Server",
+    "keyword": "mcp-stdio",
+    "text": "claude mcp add --transport stdio --env API_KEY=$API_KEY {cursor} -- npx -y @package/server"
+  },
+  {
+    "name": "Plugin Manifest",
+    "keyword": "plugin-manifest",
+    "text": "{\n  \"name\": \"{cursor}\",\n  \"description\": \"What this plugin does\",\n  \"version\": \"1.0.0\",\n  \"author\": {\n    \"name\": \"Your Name\"\n  }\n}"
+  },
+  {
+    "name": "Output Style Template",
+    "keyword": "output-style",
+    "text": "---\nname: {cursor}\ndescription: Brief description shown in /output-style menu\nkeep-coding-instructions: true\n---\n\nYou are a concise development assistant.\n\n- Direct answers, no pleasantries\n- Code examples over explanations  \n- Bullet points for lists\n- Skip obvious context"
+  }
+]
